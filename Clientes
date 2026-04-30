@@ -1,0 +1,103 @@
+CREATE TABLE cliente (
+id SERIAL PRIMARY KEY,
+nome VARCHAR(100) NOT NULL,
+email VARCHAR(100),
+data_cadastro DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE pedido (
+id SERIAL PRIMARY KEY,
+cliente_id INT NOT NULL,
+data_pedido DATE DEFAULT CURRENT_DATE,
+status VARCHAR(50),
+FOREIGN KEY (cliente_id) REFERENCES cliente(id)
+);
+
+CREATE TABLE categoria (
+id SERIAL PRIMARY KEY,
+nome VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE produto (
+id SERIAL PRIMARY KEY,
+nome VARCHAR(100) NOT NULL,
+preco NUMERIC(10,2) NOT NULL,
+estoque INT DEFAULT 0,
+categoria_id INT,
+FOREIGN KEY (categoria_id) REFERENCES categoria(id)
+);
+
+CREATE TABLE item_pedido (
+id SERIAL PRIMARY KEY,
+pedido_id INT NOT NULL,
+produto_id INT NOT NULL,
+quantidade INT NOT NULL,
+preco_unitario NUMERIC(10,2) NOT NULL,
+FOREIGN KEY (pedido_id) REFERENCES pedido(id),
+FOREIGN KEY (produto_id) REFERENCES produto(id)
+);
+
+CREATE TABLE pagamento (
+id SERIAL PRIMARY KEY,
+pedido_id INT NOT NULL,
+valor NUMERIC(10,2) NOT NULL,
+data_pagamento DATE DEFAULT CURRENT_DATE,
+metodo VARCHAR(50),
+FOREIGN KEY (pedido_id) REFERENCES pedido(id)
+);
+
+INSERT INTO categoria (nome) VALUES
+('Eletrônicos'),
+('Roupas'),
+('Alimentos'),
+('Livros');
+
+INSERT INTO cliente (nome, email) VALUES
+('João Silva', 'joao@email.com'),
+('Maria Souza', 'maria@email.com'),
+('Carlos Lima', 'carlos@email.com'),
+('Ana Paula', 'ana@email.com'),
+('Fernanda Alves', 'fernanda@email.com'); 
+
+INSERT INTO produto (nome, preco, estoque, categoria_id) VALUES
+('Notebook', 3500.00, 10, 1),
+('Smartphone', 2500.00, 15, 1),
+('Camiseta', 50.00, 100, 2),
+('Calça Jeans', 120.00, 50, 2),
+('Chocolate', 10.00, 200, 3),
+('Arroz 5kg', 30.00, 80, 3),
+('Livro SQL', 80.00, 20, 4),
+('Livro Java', 90.00, 15, 4),
+('Produto Sem Venda', 999.00, 5, 1); 
+
+INSERT INTO pedido (cliente_id, data_pedido, status) VALUES
+(1, CURRENT_DATE - INTERVAL '10 days', 'ENTREGUE'),
+(1, CURRENT_DATE - INTERVAL '5 days', 'ENTREGUE'),
+(2, CURRENT_DATE - INTERVAL '20 days', 'CANCELADO'),
+(3, CURRENT_DATE - INTERVAL '2 days', 'PROCESSANDO'),
+(4, CURRENT_DATE - INTERVAL '40 days', 'ENTREGUE'); 
+
+INSERT INTO item_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES
+-- Pedido 1 (João)
+(1, 1, 1, 3500.00),
+(1, 5, 3, 10.00),
+-- Pedido 2 (João - muitos itens)
+(2, 2, 1, 2500.00),
+(2, 3, 2, 50.00),
+(2, 4, 1, 120.00),
+(2, 7, 1, 80.00),
+-- Pedido 3 (Maria)
+(3, 6, 2, 30.00),
+-- Pedido 4 (Carlos)
+(4, 2, 1, 2500.00),
+(4, 8, 2, 90.00),
+-- Pedido 5 (Ana)
+(5, 3, 5, 50.00);
+
+INSERT INTO pagamento (pedido_id, valor, data_pagamento, metodo) VALUES
+(1, 3530.00, CURRENT_DATE - INTERVAL '9 days', 'Cartão'),
+(2, 2800.00, CURRENT_DATE - INTERVAL '4 days', 'Pix'),
+(3, 60.00, CURRENT_DATE - INTERVAL '19 days', 'Boleto'),
+(4, 2680.00, CURRENT_DATE - INTERVAL '1 day', 'Cartão'),
+(5, 250.00, CURRENT_DATE - INTERVAL '39 days', 'Pix');
+
